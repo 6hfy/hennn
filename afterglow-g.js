@@ -997,25 +997,43 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = is1404 ? "hen1404.bin" : null;
-  let preflightHen = await fetchBytes(henBin, "preflight");
-  if (is1404 && (!preflightHen || !preflightHen.length)) {
-    say("[preflight] hen1404.bin not found, falling back to hen1404.bin on 14.04 hw");
-    preflightHen = await fetchBytes("hen1404.bin", "preflight");
-  }
-  if (!preflightHen || !preflightHen.length) {
-    say("[preflight] HEN bin missing (tried " + henBin + "); no kernel operations performed");
+  const henBin = is1404 ? "hen1404.bin" : "hen1402_184.bin";
+  let attempted = henBin;
+  let res = await fetchBytes(henBin, "preflight");
+  if (res.kind === "rate_limited") {
+    say("[preflight] " + henBin + ": Demasiadas peticiones; deteniendo preflight" +
+        (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
     return false;
   }
+  // Only a confirmed 404 on the primary 14.04 bin justifies trying the 14.02
+  // fallback file; a 429/network/other error means the server (or the
+  // network) is the problem, not a missing file, so we stop instead of
+  // immediately firing a second request.
+  if (is1404 && res.kind === "not_found") {
+    const fallbackBin = "hen1402_184.bin";
+    say("[preflight] " + henBin + " not found, falling back to " + fallbackBin + " on 14.04 hw");
+    attempted = fallbackBin;
+    res = await fetchBytes(fallbackBin, "preflight");
+    if (res.kind === "rate_limited") {
+      say("[preflight] " + fallbackBin + ": Demasiadas peticiones; deteniendo preflight" +
+          (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
+      return false;
+    }
+  }
+  if (!res.ok || !res.data || !res.data.length) {
+    say("[preflight] HEN bin missing (tried " + attempted + "); no kernel operations performed");
+    return false;
+  }
+  const preflightHen = res.data;
   if (!is1404 && preflightHen.length !== 764096) {
-    say("[preflight] hen1404.bin wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
+    say("[preflight] hen1402_184.bin wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
     return false;
   }
   if (preflightHen[0] !== 0xE9) {
     say("[preflight] HEN bin does not start with jmp (0xE9); not a raw payload, refusing");
     return false;
   }
-  say("[preflight] HEN bin OK (" + preflightHen.length + " bytes, " + henBin + ")");
+  say("[preflight] HEN bin OK (" + preflightHen.length + " bytes, " + attempted + ")");
 
   const missing = seedStubs();
   if (missing.length) {
@@ -1716,13 +1734,13 @@ async function attempt(ctx, opts) {
   
 
   
-  const payloadFile = is1404 ? "hen1404.bin" : null ;
+  const payloadFile = is1404 ? "hen1404.bin" : "hen1402_184.bin";
   say("[p] Attempting ps4-hen raw payload (" + payloadFile + ") for fw " + (is1404 ? "14.04" : "14.02"));
   try {
     iface.payload = await loadPayload(payloadFile);
     if (is1404 && !iface.payload) {
-      say("[p] hen1404.bin load failed, retrying with hen1404.bin on 14.04 hw");
-      iface.payload = await loadPayload("hen1404.bin");
+      say("[p] hen1404.bin load failed, retrying with hen1402_184.bin on 14.04 hw");
+      iface.payload = await loadPayload("hen1402_184.bin");
     }
   } catch (e) {
     say("[p] Error starting HEN thread: " + (e && e.message));
@@ -1738,14 +1756,31 @@ async function attempt(ctx, opts) {
   return iface;
 }
 
+// Returns { ok, data, kind, status, retryAfter }. kind is one of:
+//   "rate_limited" (HTTP 429), "not_found" (HTTP 404), "http_error" (other
+//   non-OK status), "network_error" (fetch threw, e.g. offline/DNS/CORS).
+// Logs the diagnostic itself, always against the url it actually requested.
 async function fetchBytes(url, tag) {
   try {
     const r = await fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now());
-    if (!r.ok) { say("[" + tag + "] " + url + " HTTP " + r.status); return null; }
-    return new Uint8Array(await r.arrayBuffer());
+    if (!r.ok) {
+      if (r.status === 429) {
+        const retryAfter = r.headers.get("Retry-After");
+        say("[" + tag + "] " + url + ": Demasiadas peticiones (429)" +
+            (retryAfter ? "; se puede reintentar en " + retryAfter + "s" : ""));
+        return { ok: false, kind: "rate_limited", status: 429, retryAfter: retryAfter };
+      }
+      if (r.status === 404) {
+        say("[" + tag + "] " + url + ": archivo no encontrado (404)");
+        return { ok: false, kind: "not_found", status: 404, retryAfter: null };
+      }
+      say("[" + tag + "] " + url + " HTTP " + r.status);
+      return { ok: false, kind: "http_error", status: r.status, retryAfter: null };
+    }
+    return { ok: true, data: new Uint8Array(await r.arrayBuffer()), kind: null, status: r.status, retryAfter: null };
   } catch (e) {
-    say("[" + tag + "] " + url + " unreachable: " + (e && e.message));
-    return null;
+    say("[" + tag + "] " + url + ": fallo de conexion (" + (e && e.message) + ")");
+    return { ok: false, kind: "network_error", status: null, retryAfter: null };
   }
 }
 
@@ -1753,14 +1788,15 @@ async function loadPayload(url, vorab) {
   const c = host();
   let blob = vorab || null;
   if (blob === null) {
-    blob = await fetchBytes(url, "p");
-    if (blob === null) return false;
+    const res = await fetchBytes(url, "p");
+    if (!res.ok) return false;
+    blob = res.data;
   }
 
   if (!blob.length) { say("[p] " + url + " is empty"); return false; }
   
-  if (url === "hen1404.bin" && !_is1404 && blob.length !== 764096) {
-    say("[p] hen1404.bin wrong length " + blob.length + " (expected 764096), stopping");
+  if (url === "hen1402_184.bin" && !_is1404 && blob.length !== 764096) {
+    say("[p] hen1402_184.bin wrong length " + blob.length + " (expected 764096), stopping");
     return false;
   }
   if (blob[0] !== 0xe9) {
