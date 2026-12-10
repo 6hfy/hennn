@@ -997,18 +997,18 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = is1404 ? "hen1404.bin" : "hen1404.elf";
+  const henBin = is1404 ? "hen1404.bin" : null;
   let preflightHen = await fetchBytes(henBin, "preflight");
   if (is1404 && (!preflightHen || !preflightHen.length)) {
-    say("[preflight] hen1404.bin not found, falling back to hen1404.elf on 14.04 hw");
-    preflightHen = await fetchBytes("hen1404.elf", "preflight");
+    say("[preflight] hen1404.bin not found, falling back to hen1404.bin on 14.04 hw");
+    preflightHen = await fetchBytes("hen1404.bin", "preflight");
   }
   if (!preflightHen || !preflightHen.length) {
     say("[preflight] HEN bin missing (tried " + henBin + "); no kernel operations performed");
     return false;
   }
   if (!is1404 && preflightHen.length !== 764096) {
-    say("[preflight] hen1404.elf wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
+    say("[preflight] hen1404.bin wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
     return false;
   }
   if (preflightHen[0] !== 0xE9) {
@@ -1716,13 +1716,13 @@ async function attempt(ctx, opts) {
   
 
   
-  const payloadFile = is1404 ? "hen1404.bin" : "hen1404.elf";
+  const payloadFile = is1404 ? "hen1404.bin" : null ;
   say("[p] Attempting ps4-hen raw payload (" + payloadFile + ") for fw " + (is1404 ? "14.04" : "14.02"));
   try {
     iface.payload = await loadPayload(payloadFile);
     if (is1404 && !iface.payload) {
-      say("[p] hen1404.bin load failed, retrying with hen1404.elf on 14.04 hw");
-      iface.payload = await loadPayload("hen1404.elf");
+      say("[p] hen1404.bin load failed, retrying with hen1404.bin on 14.04 hw");
+      iface.payload = await loadPayload("hen1404.bin");
     }
   } catch (e) {
     say("[p] Error starting HEN thread: " + (e && e.message));
@@ -1759,8 +1759,8 @@ async function loadPayload(url, vorab) {
 
   if (!blob.length) { say("[p] " + url + " is empty"); return false; }
   
-  if (url === "hen1404.elf" && !_is1404 && blob.length !== 764096) {
-    say("[p] hen1404.elf wrong length " + blob.length + " (expected 764096), stopping");
+  if (url === "hen1404.bin" && !_is1404 && blob.length !== 764096) {
+    say("[p] hen1404.bin wrong length " + blob.length + " (expected 764096), stopping");
     return false;
   }
   if (blob[0] !== 0xe9) {
