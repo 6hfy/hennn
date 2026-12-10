@@ -997,7 +997,7 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = is1404 ? "./hen1404.bin" : null;
+  const henBin = is1404 ? "hen1404.bin" : null;
   let preflightHen = await fetchBytes(henBin, "preflight");
   if (is1404 && (!preflightHen || !preflightHen.length)) {
     say("[preflight] hen1404.bin not found, falling back to hen1404.bin on 14.04 hw");
@@ -1716,7 +1716,7 @@ async function attempt(ctx, opts) {
   
 
   
-  const payloadFile = is1404 ? "./hen1404.bin" : null ;
+  const payloadFile = is1404 ? "hen1404.bin" : null ;
   say("[p] Attempting ps4-hen raw payload (" + payloadFile + ") for fw " + (is1404 ? "14.04" : "14.02"));
   try {
     iface.payload = await loadPayload(payloadFile);
