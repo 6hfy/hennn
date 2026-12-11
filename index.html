@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>By ishinoooModzHEN — One Piece Edition</title>
+  <title>Webkitty</title>
   <link rel="stylesheet" href="style.css"/>
   <style>
     /* ══ GATE OVERLAY ════════════════════════════════════════════════ */
     #pwOverlay {
       position: fixed; inset: 0; z-index: 999;
-      background: radial-gradient(ellipse at 50% 35%, #0B2A4A 0%, #06101E 60%, #000 100%);
+      background: radial-gradient(ellipse at 50% 35%, #000000 0%, #06101E 60%, #000 100%);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       transition: opacity 0.6s;
@@ -36,7 +36,7 @@
       content: '';
       position: absolute;
       width: 28px; height: 28px;
-      border-color: #F2C14E;
+      border-color: #ff8ff2;
       border-style: solid;
     }
     .hud-frame::before  { top: -1px;  left: -1px;  border-width: 2px 0 0 2px; }
@@ -47,22 +47,22 @@
     /* Straw Hat logo */
     .gate-logo {
       width: 96px; height: auto;
-      filter: drop-shadow(0 0 12px #F2C14E88) drop-shadow(0 0 28px #D7261E55);
+      filter: drop-shadow(0 0 12px #ffffff88) drop-shadow(0 0 28px #ff78d455);
       animation: logoPulse 2.4s ease-in-out infinite;
     }
     @keyframes logoPulse {
-      0%,100% { filter: drop-shadow(0 0 10px #F2C14E88) drop-shadow(0 0 24px #D7261E44); }
-      50%     { filter: drop-shadow(0 0 22px #FFD76Acc) drop-shadow(0 0 50px #D7261E88); }
+      0%,100% { filter: drop-shadow(0 0 10px #ffffff88) drop-shadow(0 0 24px #D7261E44); }
+      50%     { filter: drop-shadow(0 0 22px #ff89f5cc) drop-shadow(0 0 50px #D7261E88); }
     }
 
     /* Title */
     .pw-title {
       margin: 0;
       font: 900 40px/1.05 "Arial Black", Arial, sans-serif;
-      color: #FFD76A;
+      color: #ffffff;
       letter-spacing: 0.04em;
       text-align: center;
-      text-shadow: 0 4px 0 #D7261E, 0 0 16px #F2C14E88, 0 0 40px #D7261E66;
+      text-shadow: 0 4px 0 #ff6cba, 0 0 16px #ff92b7, 0 0 40px #D7261E66;
       animation: phantomPulse 2s ease-in-out infinite;
     }
     @keyframes phantomPulse {
@@ -126,9 +126,9 @@
     <div class="hud-frame"><span class="br"></span><span class="bl"></span></div>
 
     <div class="pw-inner">
-      <img src="strawhat.svg" class="gate-logo" alt="Straw Hat"/>
-      <h1 class="pw-title">By ishinoooModzHEN</h1>
-      <p class="pw-brand">One Piece Edition</p>
+      <img src="strawhat.png" class="gate-logo" alt="Straw Hat"/>
+      <h1 class="pw-title">Webkitty</h1>
+      <p class="pw-brand">14.04</p>
       <p class="pw-sub">&gt;&gt; LOADING EXPLOIT HOST...</p>
     </div>
 
@@ -138,9 +138,9 @@
       <li><span class="led"></span>al-azif &mdash; <a href="https://github.com/al-azif/" target="_blank">github.com/al-azif</a></li>
       <li><span class="led"></span>SiSTRo &mdash; ps4-hen foundation</li>
       <li><span class="led"></span>TheFlow, ChendoChap, abc, AlAzif, LightningMods &mdash; kernel exploit lineage</li>
-      <li><span class="led"></span>ishinoooModzHEN &mdash; One Piece edition, theming</li>
+      <li><span class="led"></span>Launted &mdash; Webkitty, theming</li>
     </ul>
-    <p class="pw-version">FW <span>14.04</span> &nbsp;|&nbsp; By ishinoooModzHEN <span>One Piece / 14.04</span></p>
+    <p class="pw-version">FW <span>14.04</span> &nbsp;|&nbsp; By Launted <span>One Piece / 14.04</span></p>
   </div>
 
   <!-- ══ MAIN PAGE (shown after unlock) ═══════════════════════════════ -->
@@ -165,11 +165,9 @@
   </div>
 
   <div class="content">
-    <img src="strawhat.svg" class="main-logo" alt="Straw Hat"/>
+    <img src="strawhat.png" class="main-logo" alt="Straw Hat"/>
 
-    <h1 class="title" data-text="By ishinoooModzHEN">By ishinoooModzHEN</h1>
-    <p class="brand-line">One Piece Edition &nbsp;·&nbsp; <span class="author">Straw Hat Crew</span> ☠</p>
-    <p class="subtitle">&gt;&gt; PS4 KERNEL EXPLOIT &nbsp;·&nbsp; FW 14.04</p>
+    <h1 class="title" data-text="By ishinoooModzHEN">Launted Webkitty</h1>
     <p class="status" id="count">[ INITIALIZING... ]</p>
   </div>
 
