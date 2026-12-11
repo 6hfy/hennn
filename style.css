@@ -4,13 +4,13 @@
    ══════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --red:    #D7261E;
-  --red2:   #FF3B30;
-  --gold:   #F2C14E;
-  --gold2:  #FFD76A;
-  --blue:   #2E8BE0;
+  --red:    #ff54e3;
+  --red2:   #ff54e3;
+  --gold:   #ffffff;
+  --gold2:  #ffffff;
+  --blue:   #ff008c;
   --navy:   #06101E;
-  --cream:  #FFF4D6;
+  --cream:  #ff54e3;
 }
 
 * { margin:0; padding:0; box-sizing:border-box; }
