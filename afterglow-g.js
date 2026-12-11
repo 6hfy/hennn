@@ -1014,12 +1014,6 @@ async function attempt(ctx, opts) {
     }
   }
 
-  if (res.kind !== "ok") {
-        const fallbackBin = "hen1404.bin";
-        say("[preflight] " + fallbackBin + " no disponible (" + res.kind + "); deteniendo preflight");
-        return false;
-      }
-
   if (!res.ok || !res.data || !res.data.length) {
     say("[preflight] HEN bin missing (tried " + attempted + "); no kernel operations performed");
     return false;
