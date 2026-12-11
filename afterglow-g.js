@@ -997,10 +997,9 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = is1404 ? "hen1404.bin" : "hen1402_184.bin";
+  const henBin = is1404 ? "hen1404.bin": null;
   let attempted = henBin;
-  let res = await fetch(henBin, { cache: "no-store" });
-  
+  let res = await fetchBytes(henBin, "preflight");
 
   
   if (is1404 && res.kind === "not_found") {
@@ -1010,24 +1009,22 @@ async function attempt(ctx, opts) {
     res = await fetchBytes(fallbackBin, "preflight");
     const res = await fetch(henBin, { cache: "no-store" });
     if (res.kind === "rate_limited") {
-      say("[preflight] " + fallbackBin + ": Demasiadas peticiones; deteniendo preflight" +
+      say("[preflight] " + fallbackBin + ": hen1404.bin not found." +
           (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
       return false;
     }
   }
 
-  if (!res.ok) {
-    say("[loader] No se pudo cargar " + henBin + " (HTTP " + res.status + ")");
+  const preflightHen = await fetchBytes(henBin, "preflight");
+  if (!preflightHen || !preflightHen.length) {
+    if (is1404) {
+      say("[preflight] hen1404.bin is missing -- refusing to load the 14.02 HEN on a 14.04 kernel");
+      say("[preflight] place a 14.04-built hen1404.bin next to this page; no kernel operations performed");
+    } else {
+      say("[preflight] HEN bin missing (tried " + henBin + "); no kernel operations performed");
+    }
     return false;
   }
-
-  const buf = await res.arrayBuffer();
-  const henBytes = new Uint8Array(buf);
-  if (!henBytes.length) {
-    say("[loader] " + henBin + " está vacío (0 bytes)");
-    return false;
-  }
-  const preflightHen = res.data;
   if (!is1404 && preflightHen.length !== 764096) {
     say("[preflight] hen1402_184.bin wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
     return false;
@@ -1036,7 +1033,7 @@ async function attempt(ctx, opts) {
     say("[preflight] HEN bin does not start with jmp (0xE9); not a raw payload, refusing");
     return false;
   }
-  say("[preflight] HEN bin OK (" + preflightHen.length + " bytes, " + attempted + ")");
+  say("[preflight] HEN bin OK (" + preflightHen.length + " bytes, " + henBin + ")");
 
   const missing = seedStubs();
   if (missing.length) {
