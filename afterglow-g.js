@@ -999,7 +999,8 @@ async function attempt(ctx, opts) {
   
   const henBin = is1404 ? "hen1404.bin" : "hen1402_184.bin";
   let attempted = henBin;
-  let res = await fetchBytes(henBin, "preflight");
+  let res = await fetch(henBin, { cache: "no-store" });
+  
 
   
   if (is1404 && res.kind === "not_found") {
@@ -1007,6 +1008,7 @@ async function attempt(ctx, opts) {
     say("[preflight] " + henBin + " not found, falling back to " + fallbackBin + " on 14.04 hw");
     attempted = fallbackBin;
     res = await fetchBytes(fallbackBin, "preflight");
+    const res = await fetch(henBin, { cache: "no-store" });
     if (res.kind === "rate_limited") {
       say("[preflight] " + fallbackBin + ": Demasiadas peticiones; deteniendo preflight" +
           (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
