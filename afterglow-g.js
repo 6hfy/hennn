@@ -1001,10 +1001,6 @@ async function attempt(ctx, opts) {
   let attempted = henBin;
   let res = await fetchBytes(henBin, "preflight");
 
-  if (res.kind !== "ok") {
-        say("[preflight] " + fallbackBin + " no disponible (" + res.kind + "); deteniendo preflight");
-        return false;
-      }
   
   if (is1404 && res.kind === "not_found") {
     const fallbackBin = "hen1404.bin";
@@ -1017,6 +1013,13 @@ async function attempt(ctx, opts) {
       return false;
     }
   }
+
+  if (res.kind !== "ok") {
+        const fallbackBin = "hen1404.bin";
+        say("[preflight] " + fallbackBin + " no disponible (" + res.kind + "); deteniendo preflight");
+        return false;
+      }
+
   if (!res.ok || !res.data || !res.data.length) {
     say("[preflight] HEN bin missing (tried " + attempted + "); no kernel operations performed");
     return false;
