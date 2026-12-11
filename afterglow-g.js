@@ -1752,17 +1752,17 @@ async function loadPayload(url, vorab) {
   const c = host();
   let blob = vorab || null;
   if (blob === null) {
-    const res = await fetchBytes(url, "p");
-    if (!res.ok) return false;
-    blob = res.data;
+    blob = await fetchBytes(url, "p");
+    if (!blob) return false;
   }
 
   if (!blob.length) { say("[p] " + url + " is empty"); return false; }
-  
+
   if (url === "hen1404.bin" && !_is1404 && blob.length !== 764096) {
     say("[p] hen1402_184.bin wrong length " + blob.length + " (expected 764096), stopping");
     return false;
   }
+  
 
   const size = (blob.length + 0x3fff) & ~0x3fff;
   const m = sc(S.mmap, 0, size, 3, 0x1002, -1, 0);
