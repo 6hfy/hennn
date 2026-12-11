@@ -15,7 +15,7 @@
   
   const btn = document.createElement("button");
   btn.id = "startBtn";
-  btn.textContent = "SET SAIL — LAUNCH";
+  btn.textContent = "RUN";
   btn.style.display = "none"; 
   if (content) content.appendChild(btn);
 
@@ -40,5 +40,5 @@
 
   
   if (countEl) countEl.textContent =
-    "By ishinoooModzHEN ready. 14.04 kernel exploit loaded. Click to begin.";
+    "GoldHen 14.04";
 })();
