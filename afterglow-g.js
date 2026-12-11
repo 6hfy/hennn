@@ -47,7 +47,7 @@ const GADGETS = {
 const HOST = { page: 0x130000, free: 0x130730, last: 0x131000 };
 
 const TUNE = {
-  sprays:  800,   /* sube cobertura en pipe fallback */
+  sprays:  256,   /* sube cobertura en pipe fallback */
   object:  104,   /* sprayed object, falls into the 128 byte zone */
   window:  0x4000,
   entries: 420,
