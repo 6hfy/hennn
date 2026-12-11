@@ -1750,55 +1750,14 @@ async function attempt(ctx, opts) {
   return iface;
 }
 
-const _bytesCache = new Map();
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function fetchBytes(url, tag, retries = 2) {
-  if (_bytesCache.has(url)) {
-    return { ok: true, data: _bytesCache.get(url), kind: null, status: 200, retryAfter: null };
-  }
-
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const r = await fetch(url);
-
-      if (r.status === 429) {
-        const retryHeader = Number(r.headers.get("Retry-After"));
-        const waitMs = (Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : 2 + attempt * 2) * 1000;
-        say("[" + tag + "] " + url + ": 429, esperando " + Math.round(waitMs / 1000) + "s...");
-        if (attempt < retries) {
-          await sleep(waitMs);
-          continue;
-        }
-        return { ok: false, kind: "rate_limited", status: 429, retryAfter: waitMs / 1000 };
-      }
-
-      if (!r.ok) {
-        if (r.status === 404) {
-          say("[" + tag + "] " + url + ": archivo no encontrado (404)");
-          return { ok: false, kind: "not_found", status: 404, retryAfter: null };
-        }
-        say("[" + tag + "] " + url + " HTTP " + r.status);
-        return { ok: false, kind: "http_error", status: r.status, retryAfter: null };
-      }
-
-      const bytes = new Uint8Array(await r.arrayBuffer());
-      if (!bytes.length) {
-        say("[" + tag + "] " + url + ": archivo vacio (0 bytes)");
-        return { ok: false, kind: "empty_file", status: r.status, retryAfter: null };
-      }
-
-      _bytesCache.set(url, bytes);
-      return { ok: true, data: bytes, kind: null, status: r.status, retryAfter: null };
-    } catch (e) {
-      if (attempt < retries) {
-        await sleep(1000 * (attempt + 1));
-        continue;
-      }
-      say("[" + tag + "] " + url + ": fallo de conexion (" + (e && e.message) + ")");
-      return { ok: false, kind: "network_error", status: null, retryAfter: null };
-    }
+async function fetchBytes(url, tag) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) { say("[" + tag + "] " + url + " HTTP " + r.status); return null; }
+    return new Uint8Array(await r.arrayBuffer());
+  } catch (e) {
+    say("[" + tag + "] " + url + " unreachable: " + (e && e.message));
+    return null;
   }
 }
 
@@ -1813,7 +1772,7 @@ async function loadPayload(url, vorab) {
 
   if (!blob.length) { say("[p] " + url + " is empty"); return false; }
   
-  if (url === "hen1402_184.bin" && !_is1404 && blob.length !== 764096) {
+  if (url === "hen1404.bin" && !_is1404 && blob.length !== 764096) {
     say("[p] hen1402_184.bin wrong length " + blob.length + " (expected 764096), stopping");
     return false;
   }
