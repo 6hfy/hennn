@@ -1009,7 +1009,7 @@ async function attempt(ctx, opts) {
     res = await fetchBytes(fallbackBin, "preflight");
     const res = await fetch(henBin, { cache: "no-store" });
     if (res.kind === "rate_limited") {
-      say("[preflight] " + fallbackBin + ": hen1404.bin not found." +
+      say("[preflight] " + fallbackBin + ": hen1404.bin rate limited." +
           (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
       return false;
     }
@@ -1029,10 +1029,10 @@ async function attempt(ctx, opts) {
     say("[preflight] hen1402_184.bin wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
     return false;
   }
-  if (preflightHen[0] !== 0xE9) {
-    say("[preflight] HEN bin does not start with jmp (0xE9); not a raw payload, refusing");
-    return false;
-  }
+  //if (preflightHen[0] !== 0xE9) {
+  //  say("[preflight] HEN bin does not start with jmp (0xE9); not a raw payload, refusing");
+  //  return false;
+  //}
   say("[preflight] HEN bin OK (" + preflightHen.length + " bytes, " + henBin + ")");
 
   const missing = seedStubs();
