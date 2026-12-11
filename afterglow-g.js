@@ -1007,7 +1007,7 @@ async function attempt(ctx, opts) {
   }
   
   if (is1404 && res.kind === "not_found") {
-    const fallbackBin = "hen1402_184.bin";
+    const fallbackBin = "hen1404.bin";
     say("[preflight] " + henBin + " not found, falling back to " + fallbackBin + " on 14.04 hw");
     attempted = fallbackBin;
     res = await fetchBytes(fallbackBin, "preflight");
