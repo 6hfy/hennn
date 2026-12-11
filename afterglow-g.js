@@ -1016,8 +1016,15 @@ async function attempt(ctx, opts) {
     }
   }
 
-  if (!res.ok || !res.data || !res.data.length) {
-    say("[preflight] HEN bin missing (tried " + attempted + "); no kernel operations performed");
+  if (!res.ok) {
+    say("[loader] No se pudo cargar " + henBin + " (HTTP " + res.status + ")");
+    return false;
+  }
+
+  const buf = await resp.arrayBuffer();
+  const henBytes = new Uint8Array(buf);
+  if (!henBytes.length) {
+    say("[loader] " + henBin + " está vacío (0 bytes)");
     return false;
   }
   const preflightHen = res.data;
