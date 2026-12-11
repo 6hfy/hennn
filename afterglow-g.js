@@ -1000,15 +1000,12 @@ async function attempt(ctx, opts) {
   const henBin = is1404 ? "hen1404.bin" : "hen1402_184.bin";
   let attempted = henBin;
   let res = await fetchBytes(henBin, "preflight");
-  if (res.kind === "rate_limited") {
-    say("[preflight] " + henBin + ": Demasiadas peticiones; deteniendo preflight" +
+  if (res.kind === "hen1404.bin") {
+    say("[preflight] " + henBin + ": no se encontro el archivo" +
         (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
     return false;
   }
-  // Only a confirmed 404 on the primary 14.04 bin justifies trying the 14.02
-  // fallback file; a 429/network/other error means the server (or the
-  // network) is the problem, not a missing file, so we stop instead of
-  // immediately firing a second request.
+  
   if (is1404 && res.kind === "not_found") {
     const fallbackBin = "hen1402_184.bin";
     say("[preflight] " + henBin + " not found, falling back to " + fallbackBin + " on 14.04 hw");
