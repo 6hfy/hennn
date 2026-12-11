@@ -997,7 +997,7 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = is1404 ? "hen1404.bin": hen;
+  const henBin = "hen1404.bin"
   let attempted = henBin;
   let res = await fetchBytes(henBin, "preflight");
 
@@ -1715,7 +1715,7 @@ async function attempt(ctx, opts) {
   
 
   
-  const payloadFile = is1404 ? "hen1404.bin" : "hen1402_184.bin";
+  const payloadFile = "hen1404.bin"
   say("[p] Attempting ps4-hen raw payload (" + payloadFile + ") for fw " + (is1404 ? "14.04" : "14.02"));
   try {
     iface.payload = await loadPayload(payloadFile);
