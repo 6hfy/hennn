@@ -20,7 +20,7 @@ body {
   display:flex; align-items:center; justify-content:center;
   font-family:"Arial Black", Arial, Helvetica, sans-serif;
   color:var(--cream);
-  background:radial-gradient(ellipse at 50% 30%, #0B2A4A 0%, #06101E 55%, #000 100%);
+  background:radial-gradient(ellipse at 50% 30%, #000000 0%, #000000 55%, #000 100%);
 }
 
 /* ── matrix canvas (ocean rain) ─────────────────────────────────── */
@@ -73,7 +73,7 @@ body {
   z-index:3; pointer-events:none;
   display:flex; flex-direction:column; gap:12px;
   font:bold 9px/1 Arial, sans-serif;
-  letter-spacing:0.2em; color:#F2C14E88;
+  letter-spacing:0.2em; color:#ff54e3;
 }
 .hud-left-strip  { left:12px; align-items:flex-start; }
 .hud-right-strip { right:12px; align-items:flex-end; }
@@ -103,9 +103,9 @@ body {
   box-shadow:
     0 0 0 4px #000,
     0 0 0 6px var(--red),
-    0 0 36px rgba(242,193,78,0.35),
-    0 0 90px rgba(46,139,224,0.18),
-    inset 0 0 40px rgba(0,0,0,0.6);
+    0 0 36px rgba(255, 255, 255, 0.35),
+    0 0 90px rgba(255, 255, 255, 0.18),
+    inset 0 0 40px rgba(255, 255, 255, 0.6);
   max-width:600px; width:92%;
 }
 
@@ -122,12 +122,12 @@ body {
 /* ── main Straw Hat logo ─────────────────────────────────────────── */
 .main-logo {
   width:96px; height:auto; margin-bottom:12px;
-  filter:drop-shadow(0 0 10px #F2C14E88) drop-shadow(0 0 22px #D7261E55);
+  filter:drop-shadow(0 0 10px #ff54e3) drop-shadow(0 0 22px #ffffff55);
   animation:mainLogoPulse 2.8s ease-in-out infinite;
 }
 @keyframes mainLogoPulse {
-  0%,100% { filter:drop-shadow(0 0 8px #F2C14E88) drop-shadow(0 0 18px #D7261E44); }
-  50%     { filter:drop-shadow(0 0 20px #FFD76Acc) drop-shadow(0 0 44px #D7261E88); }
+  0%,100% { filter:drop-shadow(0 0 8px #ff54e3) drop-shadow(0 0 18px #D7261E44); }
+  50%     { filter:drop-shadow(0 0 20px #ff54e3) drop-shadow(0 0 44px #ffffff88); }
 }
 
 /* ── glitch title ────────────────────────────────────────────────── */
@@ -138,7 +138,7 @@ body {
   font-weight:900;
   letter-spacing:0.06em;
   color:var(--gold2);
-  text-shadow:0 3px 0 var(--red), 0 0 14px rgba(242,193,78,0.6), 0 0 36px rgba(215,38,30,0.45);
+  text-shadow:0 3px 0 var(--red), 0 0 14px rgba(255, 118, 189, 0.6), 0 0 36px rgba(255, 255, 255, 0.45);
   margin-bottom:6px;
   animation:glitch 5s infinite;
 }
