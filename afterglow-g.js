@@ -1021,7 +1021,7 @@ async function attempt(ctx, opts) {
     return false;
   }
 
-  const buf = await resp.arrayBuffer();
+  const buf = await res.arrayBuffer();
   const henBytes = new Uint8Array(buf);
   if (!henBytes.length) {
     say("[loader] " + henBin + " está vacío (0 bytes)");
