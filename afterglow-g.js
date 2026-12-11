@@ -1016,7 +1016,7 @@ async function attempt(ctx, opts) {
   }
 
   const preflightHen = await fetchBytes(henBin, "preflight");
-  if (!preflightHen || !preflightHen.length) {
+  if (!preflightHen) {
     if (is1404) {
       say("[preflight] hen1404.bin is missing -- refusing to load the 14.02 HEN on a 14.04 kernel");
       say("[preflight] place a 14.04-built hen1404.bin next to this page; no kernel operations performed");
