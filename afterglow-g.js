@@ -997,22 +997,9 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = is1404 ? "hen1404.bin": null;
+  const henBin = is1404 ? "hen1404.bin": hen;
   let attempted = henBin;
   let res = await fetchBytes(henBin, "preflight");
-
-  
-  if (is1404 && res.kind === "not_found") {
-    const fallbackBin = "hen1404.bin";
-    say("[preflight] " + henBin + " not found, falling back to " + fallbackBin + " on 14.04 hw");
-    attempted = fallbackBin;
-    res = await fetchBytes(henBin, "preflight");
-    if (res.kind === "rate_limited") {
-      say("[preflight] " + fallbackBin + ": hen1404.bin rate limited." +
-          (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
-      return false;
-    }
-  }
 
   const preflightHen = await fetchBytes(henBin, "preflight");
   if (!preflightHen) {
