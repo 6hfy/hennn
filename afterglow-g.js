@@ -987,11 +987,11 @@ async function attempt(ctx, opts) {
   const is1404 = /PlayStation\s+4[\/ ]14\.04(?![0-9])/i.test(ua);
   _is1404 = is1404; 
   if (is1404) {
-    say("By ishinoooModz KERNEL PORT v4: FW 14.04 — K offsets + PATCHES + BOOTSTRAP from afterglow-web (VERIFIED), swap_rbp=0x0a81418");
+    say("LAUNTED KERNEL PORT v4: FW 14.04 — K offsets + PATCHES + BOOTSTRAP from afterglow-web (VERIFIED), swap_rbp=0x0a81418");
     Object.assign(K, K_1404);
     BOOTSTRAP = BOOTSTRAP_1404;
   } else if (is1402) {
-    say("By ishinoooModz KERNEL PORT v3: HEN184 FW 14.02; clean-kernel 15-site byte guard");
+    say("LAUNTED KERNEL PORT v3: HEN184 FW 14.02; clean-kernel 15-site byte guard");
   } else {
     say("[preflight] Unsupported user agent; refusing to run exploit");
     return false;
@@ -1000,11 +1000,11 @@ async function attempt(ctx, opts) {
   const henBin = is1404 ? "hen1404.bin" : "hen1402_184.bin";
   let attempted = henBin;
   let res = await fetchBytes(henBin, "preflight");
-  if (res.kind === "hen1404.bin") {
-    say("[preflight] " + henBin + ": no se encontro el archivo" +
-        (res.retryAfter ? " (reintentar en " + res.retryAfter + "s)" : ""));
-    return false;
-  }
+
+  if (res.kind !== "ok") {
+        say("[preflight] " + fallbackBin + " no disponible (" + res.kind + "); deteniendo preflight");
+        return false;
+      }
   
   if (is1404 && res.kind === "not_found") {
     const fallbackBin = "hen1404.bin";
