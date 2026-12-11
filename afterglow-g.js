@@ -997,20 +997,19 @@ async function attempt(ctx, opts) {
     return false;
   }
   
-  const henBin = "hen1404.bin"
-  let attempted = henBin;
-  let res = await fetchBytes(henBin, "preflight");
-
+const henBin = "hen1404.bin";
   const preflightHen = await fetchBytes(henBin, "preflight");
   if (!preflightHen) {
-    if (!is1404) {
-      say("[preflight] hen1404.bin is missing -- refusing to load the 14.02 HEN on a 14.04 kernel");
+    if (is1404) {
+      say("[preflight] HEN bin missing (tried " + henBin + "); no kernel operations performed");
       say("[preflight] place a 14.04-built hen1404.bin next to this page; no kernel operations performed");
     } else {
-      say("[preflight] HEN bin missing (tried " + henBin + "); no kernel operations performed");
+      say("[preflight] hen1404.bin is missing -- refusing to load the 14.02 HEN on a 14.04 kernel");
     }
     return false;
   }
+  _cachedHenBytes = preflightHen;
+
   if (!is1404 && preflightHen.length !== 764096) {
     say("[preflight] hen1402_184.bin wrong size " + preflightHen.length + " (expected 764096); no kernel operations performed");
     return false;
@@ -1737,15 +1736,49 @@ async function attempt(ctx, opts) {
   return iface;
 }
 
-async function fetchBytes(url, tag) {
-  try {
-    const r = await fetch(url);
-    if (!r.ok) { say("[" + tag + "] " + url + " HTTP " + r.status); return null; }
-    return new Uint8Array(await r.arrayBuffer());
-  } catch (e) {
-    say("[" + tag + "] " + url + " unreachable: " + (e && e.message));
-    return null;
+const _henCache = new Map();
+const _sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let _cachedHenBytes = null;
+
+async function fetchBytes(url, tag, retries = 2) {
+  if (_henCache.has(url)) {
+    return _henCache.get(url);
   }
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const r = await fetch(url);
+      if (r.status === 429) {
+        const retryHeader = Number(r.headers.get("Retry-After"));
+        const waitSec = Number.isFinite(retryHeader) && retryHeader > 0 ? retryHeader : (2 + attempt * 2);
+        say("[" + tag + "] " + url + " HTTP 429, esperando " + waitSec + "s...");
+        if (attempt < retries) {
+          await _sleep(waitSec * 1000);
+          continue;
+        }
+        return null;
+      }
+      if (!r.ok) {
+        say("[" + tag + "] " + url + " HTTP " + r.status);
+        return null;
+      }
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (!bytes.length) {
+        say("[" + tag + "] " + url + " is empty");
+        return null;
+      }
+      _henCache.set(url, bytes);
+      return bytes;
+    } catch (e) {
+      if (attempt < retries) {
+        await _sleep(1000 * (attempt + 1));
+        continue;
+      }
+      say("[" + tag + "] " + url + " unreachable: " + (e && e.message));
+      return null;
+    }
+  }
+  return null;
 }
 
 async function loadPayload(url, vorab) {
