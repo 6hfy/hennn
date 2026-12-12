@@ -1851,7 +1851,7 @@ async function loadPayload(url, vorab) {
   }
   say("[p] pthread_create at " + text(fn) + " = libkernel +0x" + d.toString(16));
 
-  const thr = alloc(8);
+  const thr = alloc(50);
   thr.u8.fill(0);
   const rc = c.callAddr(fn, [thr.at, 0, entry, 0]).i32;
   const handle = qAt(thr, 0);
