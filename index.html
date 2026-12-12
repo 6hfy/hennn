@@ -116,9 +116,40 @@
       color: #4a5f78; letter-spacing: 0.05em;
     }
     .pw-version span { color: #ff8aab; }
+
+    /* ══ PASSWORD SCREEN ═════════════════════════════════════════════ */
+    #lock-screen {
+      position: fixed; inset: 0; z-index: 10000;
+      background: #0d0d0d; color: #fff;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: sans-serif;
+    }
+    #lock-screen.hidden { display: none; }
+    #pass-input {
+      padding: 12px; font-size: 18px; border-radius: 6px;
+      border: 1px solid #444; background: #1c1c1c; color: #fff;
+      text-align: center; width: 240px;
+    }
+    #pass-btn {
+      margin-top: 12px; padding: 10px 28px; font-size: 16px;
+      border: none; border-radius: 6px; background: #0070f3;
+      color: #fff; cursor: pointer;
+    }
+    #pass-error {
+      color: #ff4d4d; margin-top: 12px; display: none;
+    }
   </style>
 </head>
 <body>
+  <!-- ══ PASSWORD LOCK ════════════════════════════════════════════════ -->
+  <div id="lock-screen">
+    <h2>Acceso Restringido</h2>
+    <input id="pass-input" type="password" placeholder="Ingresa la clave" autocomplete="off"/>
+    <button id="pass-btn" type="button">Entrar</button>
+    <p id="pass-error">Clave incorrecta</p>
+  </div>
+
   <!-- ══ GATE ══════════════════════════════════════════════════════════ -->
   <div id="pwOverlay">
     <canvas id="pwCanvas"></canvas>
@@ -129,7 +160,7 @@
       <img src="strawhat.png" class="gate-logo" alt="Straw Hat"/>
       <h1 class="pw-title">Webkitty</h1>
       <p class="pw-brand">14.04</p>
-      <p class="pw-sub">&gt;&gt; LOADING EXPLOIT HOST...</p>
+      <p class="pw-sub">&gt;&gt; LOCKED...</p>
     </div>
 
     <ul class="pw-credits">
@@ -168,12 +199,14 @@
     <img src="strawhat.png" class="main-logo" alt="Straw Hat"/>
 
     <h1 class="title" data-text="By ishinoooModzHEN">Launted Webkitty</h1>
-    <p class="status" id="count">[ INITIALIZING... ]</p>
+    <p class="status" id="count">[ LOCKED ]</p>
   </div>
 
   <script>
   (function(){
     "use strict";
+
+    var CLAVE_CORRECTA = "1234";
 
     /* ── gate canvas (gold / red rain) ─────────────────────────── */
     var cvs = document.getElementById("pwCanvas");
@@ -200,10 +233,18 @@
     }
     var gTimer=setInterval(drawMat,38);
 
-    /* ── keyless: auto-unlock on load ──────────────────────────── */
+    /* ── unlock only after valid password ──────────────────────── */
     var overlay = document.getElementById("pwOverlay");
+    var lockScreen = document.getElementById("lock-screen");
+    var passInput = document.getElementById("pass-input");
+    var passBtn = document.getElementById("pass-btn");
+    var passError = document.getElementById("pass-error");
+    var unlocked = false;
 
     function unlock(){
+      if (unlocked) return;
+      unlocked = true;
+      lockScreen.classList.add("hidden");
       clearInterval(gTimer);
       overlay.classList.add("fade-out");
       setTimeout(function(){
@@ -217,7 +258,22 @@
         };
       },800);
     }
-    unlock();
+
+    function checkPass(){
+      if (passInput.value === CLAVE_CORRECTA) {
+        passError.style.display = "none";
+        unlock();
+      } else {
+        passError.style.display = "block";
+        passInput.value = "";
+        passInput.focus();
+      }
+    }
+
+    passBtn.addEventListener("click", checkPass);
+    passInput.addEventListener("keydown", function(e){
+      if (e.key === "Enter") checkPass();
+    });
 
     /* ── particle system (gold sparks) ─────────────────────────── */
     function startParticles(){
