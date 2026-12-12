@@ -120,7 +120,7 @@
     /* ══ PASSWORD SCREEN ═════════════════════════════════════════════ */
     #lock-screen {
       position: fixed; inset: 0; z-index: 10000;
-      background: #0d0d0d; color: #fff;
+      background: #000000; color: #ff0073;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       font-family: sans-serif;
@@ -128,13 +128,13 @@
     #lock-screen.hidden { display: none; }
     #pass-input {
       padding: 12px; font-size: 18px; border-radius: 6px;
-      border: 1px solid #444; background: #1c1c1c; color: #fff;
+      border: 1px solid #000000; background: #000000; color: #fff;
       text-align: center; width: 240px;
     }
     #pass-btn {
       margin-top: 12px; padding: 10px 28px; font-size: 16px;
-      border: none; border-radius: 6px; background: #0070f3;
-      color: #fff; cursor: pointer;
+      border: none; border-radius: 6px; background: #f30071;
+      color: #ffffff; cursor: pointer;
     }
     #pass-error {
       color: #ff4d4d; margin-top: 12px; display: none;
@@ -144,10 +144,11 @@
 <body>
   <!-- ══ PASSWORD LOCK ════════════════════════════════════════════════ -->
   <div id="lock-screen">
-    <h2>Acceso Restringido</h2>
-    <input id="pass-input" type="password" placeholder="Ingresa la clave" autocomplete="off"/>
+    <img src="strawhat.png" class="gate-logo" alt="Straw Hat"/>
+    <h2>authorization</h2>
+    <input id="pass-input" type="password" placeholder="password." autocomplete="off"/>
     <button id="pass-btn" type="button">Entrar</button>
-    <p id="pass-error">Clave incorrecta</p>
+    <p id="pass-error">wrong key/p>
   </div>
 
   <!-- ══ GATE ══════════════════════════════════════════════════════════ -->
@@ -208,7 +209,6 @@
 
     var CLAVE_CORRECTA = "1234";
 
-    /* ── gate canvas (gold / red rain) ─────────────────────────── */
     var cvs = document.getElementById("pwCanvas");
     var ctx = cvs.getContext("2d");
     var cols, drops;
